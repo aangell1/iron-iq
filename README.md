@@ -1,5 +1,7 @@
 # IronIQ
 
+[Launch IronIQ ↗](https://aangell1.github.io/angell-labs/#iron-iq)
+
 Track your big three, spot flat stretches and experiment with four-week strength goals.
 
 Open index.html in a recent browser. No install, server or network access is required.
