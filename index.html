@@ -1,0 +1,337 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IronIQ • Angell Labs</title>
+<style>
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: #101116;
+    color: #f8f8fb;
+    font: 16px/1.48 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    --a: #a2e6fe;
+    --b: #c1b1ff
+}
+
+main {
+    max-width: 1100px;
+    width: 93%;
+    margin: 28px auto
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0 0 12px
+}
+
+h1 {
+    font-size: clamp(38px, 6vw, 68px);
+    line-height: 1;
+    letter-spacing: -.06em
+}
+
+h2 {
+    letter-spacing: -.04em
+}
+
+p,
+small,
+footer {
+    color: #b9bcca
+}
+
+header,
+footer,
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px
+}
+
+header,
+footer,
+.tag {
+    font: 12px/1.6 ui-monospace, monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase
+}
+
+header {
+    color: var(--a);
+    margin-bottom: 26px
+}
+
+footer {
+    margin: 24px auto;
+    text-transform: none;
+    letter-spacing: 0
+}
+
+a {
+    color: inherit
+}
+
+button,
+select,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #414451;
+    background: #252833;
+    border-radius: 10px;
+    padding: 11px;
+    max-width: 100%;
+    min-width: 0
+}
+
+button {
+    cursor: pointer;
+    font-weight: 650
+}
+
+button:hover {
+    border-color: var(--a)
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default
+}
+
+.hot {
+    background: var(--a);
+    color: #11141a;
+    border-color: transparent
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 550;
+    margin: 14px 0
+}
+
+label input,
+label select,
+textarea {
+    display: block;
+    width: 100%;
+    margin-top: 6px
+}
+
+input[type=range] {
+    padding: 0;
+    accent-color: var(--a)
+}
+
+output {
+    float: right;
+    color: var(--a)
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 16px;
+    margin: 22px 0
+}
+
+.panel {
+    min-width: 0;
+    background: #1a1c24;
+    border: 1px solid #30323d;
+    padding: clamp(14px, 2vw, 24px);
+    border-radius: 20px
+}
+
+.metrics {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0
+}
+
+.metrics div {
+    flex: 1;
+    background: #101218;
+    border-radius: 12px;
+    padding: 14px;
+    min-width: 116px
+}
+
+.metrics b {
+    display: block;
+    font-size: clamp(21px, 3vw, 34px);
+    letter-spacing: -1px;
+    color: var(--a)
+}
+
+.bar {
+    height: 12px;
+    background: #393b49;
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 9px 0 17px
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: var(--a)
+}
+
+svg,
+canvas {
+    width: 100%;
+    display: block
+}
+
+summary {
+    cursor: pointer;
+    margin: 14px 0;
+    color: var(--a)
+}
+
+.tag {
+    color: var(--a)
+}
+
+.big {
+    font-size: clamp(32px, 5vw, 60px);
+    font-weight: 750;
+    letter-spacing: -.045em
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px
+}
+
+td,
+th {
+    padding: 8px;
+    border-bottom: 1px solid #393b47;
+    text-align: left
+}
+
+button:focus-visible {
+    outline: 3px solid white
+}
+
+@media(max-width:720px) {
+    .grid {
+        grid-template-columns: 1fr
+    }
+
+    main {
+        margin: 14px auto
+    }
+
+    .metrics div {
+        padding: 10px;
+        min-width: 85px
+    }
+
+    header {
+        margin-bottom: 16px
+    }
+}
+</style>
+<main><header><b>◩ &nbsp; Angell Labs</b><span>Strength</span></header><h1>IronIQ</h1><p>Track your big three, spot flat stretches and experiment with four-week strength goals.</p><div id="root"></div><footer>Built by Austin Angell · Runs locally <a href="https://www.rcp.ac.uk/media/j1llw4ul/pr_faqs_v51_aug_2025.pdf">Epley formula ↗</a></footer></main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id),
+    root = $('root'),
+    val = id => $(id).value,
+    num = id => +val(id),
+    put = (id, s) => $(id).innerHTML = s;
+const btn = (id, t, c = '') => '<button class="' + c + '" id="' + id + '">' + t + '</button>';
+const select = (id, t, list, d) => '<label>' + t + '<select id="' + id + '">' + list.map(x => '<option ' + (x === d ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
+const range = (id, t, a, b, v, s = 1) => '<label>' + t + '<output>' + v + '</output><input id="' + id + '" type="range" min="' + a + '" max="' + b + '" value="' + v + '" step="' + s + '" oninput="this.previousElementSibling.value=this.value"></label>';
+const metrics = list => '<div class="metrics">' + list.map(([k, v]) => '<div><small>' + k + '</small><b>' + v + '</b></div>').join('') + '</div>';
+const grid = (a, b) => '<div class="grid"><div class="panel">' + a + '</div><div class="panel">' + b + '</div></div>';
+const bar = x => '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, x)) + '%"></i></div>';
+const money = x => '$' + Math.round(x).toLocaleString('en-US'),
+    pct = x => (100 * x).toFixed(1) + '%';
+
+function plot(lines) {
+    const all = lines.flat(),
+        lo = Math.min(...all),
+        hi = Math.max(...all);
+    return '<svg viewBox="0 0 500 180" role="img" aria-label="Trend chart">' + [20, 65, 110, 155].map(y => '<path d="M0 ' + y + 'H500" stroke="#363845"/>').join('') + lines.map((l, k) => '<polyline stroke="' + (k ? '#c1b1ff' : 'var(--a)') + '" stroke-width="3" fill="none" points="' + l.map((v, i) => [5 + i * 490 / Math.max(1, l.length - 1), 155 - 135 * (v - lo) / (hi - lo || 1)]).join(' ') + '"/>').join('') + '</svg>'
+}
+const save = (k, v) => {
+        try {
+            localStorage.setItem(k, JSON.stringify(v));
+            return true
+        } catch {
+            return false
+        }
+    },
+    load = (k, d) => {
+        try {
+            return JSON.parse(localStorage.getItem(k)) ?? d
+        } catch {
+            return d
+        }
+    };
+const lifts = ['Squat', 'Bench', 'Deadlift'],
+    demo = [
+        [205, 215, 220, 225, 235],
+        [155, 160, 160, 160, 160],
+        [255, 265, 270, 285, 290]
+    ].map(a => a.map(x => [x, 5]));
+let sample = true;
+const one = ([lb, r]) => lb * (r === 1 ? 1 : 1 + r / 30);
+root.innerHTML = grid(select('source', 'Log', ['Example sessions', 'My sessions']) + select('lift', 'Lift', lifts) + range('lb', 'Weight · lb', 5, 800, 185, 5) + range('reps', 'Reps', 1, 10, 5) + '<div class="row">' + btn('add', 'Log set', 'hot') + btn('undo', 'Undo last') + '</div><p id="note"></p>' + range('step', 'Goal increase per week · lb', 0, 10, 5, 2.5) + '<small>Explore targets for a hypothetical plan. Estimates based on the Epley formula are approximate. An estimated total is separate from a verified meet total.</small>', '<div id="stats"></div><div class="row"><svg style="width:130px" viewBox="0 0 130 210" role="img" aria-label="Choose chest, back or legs"><circle cx="65" cy="20" r="17" fill="#848899"/><path d="M38 46L15 110M92 46L115 110" stroke="#848899" stroke-width="16"/><g style="cursor:pointer"><path id="part1" d="M34 41H96L90 79H40Z"/><path id="part2" d="M40 82H90L84 116H46Z"/><path id="part0" d="M43 120H87L95 202H72L65 149L58 202H35Z"/></g></svg><div id="sets"></div></div><div id="plan"></div>');
+const logs = load('iron-sessions', [
+    [],
+    [],
+    []
+]);
+
+function show() {
+    const list = sample ? demo : logs,
+        i = $('lift').selectedIndex,
+        a = list[i].map(one),
+        n = a.length,
+        total = list.reduce((s, l) => s + Math.max(0, ...l.map(one)), 0);
+    $('undo').disabled = !n;
+    $('note').textContent = sample ? 'Example edits last until reload.' : 'Personal log saves in this browser.';
+    const last = a.at(-1) || 0,
+        mean = a.reduce((s, v) => s + v, 0) / n,
+        mid = (n - 1) / 2;
+    const slope = n < 2 ? 0 : a.reduce((s, v, j) => s + (j - mid) * (v - mean), 0) / a.reduce((s, v, j) => s + (j - mid) ** 2, 0);
+    put('stats', '<div class="tag">Estimated big three · ' + Math.round(total) + ' / 1,000 lb</div>' + bar(total / 10) + metrics([
+        ['Latest 1RM', n ? Math.round(last) : '—'],
+        ['Next · trend', n > 2 ? Math.round(mean + slope * (n - mid)) : '—'],
+        ['Sets logged', n]
+    ]) + (n > 1 ? plot([a]) : '') + '<p>' + (n >= 3 && Math.max(...a.slice(-3)) - Math.min(...a.slice(-3)) < 3 ? 'Plateau flag · last three estimates within 3 lb.' : n > 2 ? 'Linear fit by session order · pounds' : 'Record three sets to fit a trend.') + '</p>');
+    for (let j = 0; j < 3; j++) $('part' + j).setAttribute('fill', i === j ? 'var(--a)' : '#616678');
+    put('sets', '<h3>' + val('lift') + ' · last five</h3>' + list[i].slice(-5).map(([w, r]) => w + ' lb × ' + r).join('<br>'));
+    put('plan', n ? '<h3>Four-week goal scenario</h3><small>Same reps as your last set · adjust the weekly increment</small>' + metrics([1, 2, 3, 4].map(j => ['Week ' + j, list[i].at(-1)[0] + num('step') * j + ' lb'])) : '<p>No sets yet.</p>')
+}
+
+function edit(add) {
+    const a = (sample ? demo : logs)[$('lift').selectedIndex];
+    if (add) a.push([num('lb'), num('reps')]);
+    else a.pop();
+    show();
+    if (!sample && !save('iron-sessions', logs)) $('note').textContent = 'Storage unavailable. Changes last until reload.'
+}
+$('add').onclick = () => edit(true);
+$('undo').onclick = () => edit(false);
+$('source').oninput = () => sample = !$('source').selectedIndex;
+for (let j = 0; j < 3; j++) $('part' + j).onclick = () => {
+    $('lift').selectedIndex = j;
+    show()
+};
+root.oninput = show;
+show()
+</script></html>
