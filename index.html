@@ -296,6 +296,13 @@ const logs = load('iron-sessions', [
     []
 ]);
 
+// ENGINE START
+function predict(a){
+    const n=a.length,mid=(n-1)/2,mean=a.reduce((s,x)=>s+x,0)/n;
+    const slope=a.reduce((s,v,j)=>s+(j-mid)*(v-mean),0)/a.reduce((s,v,j)=>s+(j-mid)**2,0);
+    return mean+slope*(n-mid);
+}
+// ENGINE END
 function show() {
     const list = sample ? demo : logs,
         i = $('lift').selectedIndex,
@@ -304,15 +311,15 @@ function show() {
         total = list.reduce((s, l) => s + Math.max(0, ...l.map(one)), 0);
     $('undo').disabled = !n;
     $('note').textContent = sample ? 'Example edits last until reload.' : 'Personal log saves in this browser.';
-    const last = a.at(-1) || 0,
-        mean = a.reduce((s, v) => s + v, 0) / n,
-        mid = (n - 1) / 2;
-    const slope = n < 2 ? 0 : a.reduce((s, v, j) => s + (j - mid) * (v - mean), 0) / a.reduce((s, v, j) => s + (j - mid) ** 2, 0);
+    const last=a.at(-1)||0;
+    const errors=[];
+    for(let i=Math.max(3,a.length-30);i<a.length;i++) errors.push(Math.abs(a[i]-predict(a.slice(0,i))));
+    const history=errors.length?'<p>Next-set backtest · '+errors.length+' predictions missed by '+(errors.reduce((s,x)=>s+x,0)/errors.length).toFixed(1)+' lb on average.</p>':'';
     put('stats', '<div class="tag">Estimated big three · ' + Math.round(total) + ' / 1,000 lb</div>' + bar(total / 10) + metrics([
         ['Latest 1RM', n ? Math.round(last) : '—'],
-        ['Next · trend', n > 2 ? Math.round(mean + slope * (n - mid)) : '—'],
+        ['Next · trend', n > 2 ? Math.round(predict(a)) : '—'],
         ['Sets logged', n]
-    ]) + (n > 1 ? plot([a]) : '') + '<p>' + (n >= 3 && Math.max(...a.slice(-3)) - Math.min(...a.slice(-3)) < 3 ? 'Plateau flag · last three estimates within 3 lb.' : n > 2 ? 'Linear fit by session order · pounds' : 'Record three sets to fit a trend.') + '</p>');
+    ]) + (n > 1 ? plot([a]) : '') + history + '<p>' + (n >= 3 && Math.max(...a.slice(-3)) - Math.min(...a.slice(-3)) < 3 ? 'Plateau flag · last three estimates within 3 lb.' : n > 2 ? 'Linear fit by session order · pounds' : 'Record three sets to fit a trend.') + '</p>');
     for (let j = 0; j < 3; j++) $('part' + j).setAttribute('fill', i === j ? 'var(--a)' : '#616678');
     put('sets', '<h3>' + val('lift') + ' · last five</h3>' + list[i].slice(-5).map(([w, r]) => w + ' lb × ' + r).join('<br>'));
     put('plan', n ? '<h3>Four-week goal scenario</h3><small>Same reps as your last set · adjust the weekly increment</small>' + metrics([1, 2, 3, 4].map(j => ['Week ' + j, list[i].at(-1)[0] + num('step') * j + ' lb'])) : '<p>No sets yet.</p>')
